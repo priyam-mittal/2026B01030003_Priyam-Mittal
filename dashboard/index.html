@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales Performance Dashboard — Retail &amp; E-Commerce</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --navy: #1b365d;
+      --blue: #2563eb;
+      --teal: #0d9488;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #122643 0%, #1b365d 60%, #1e40af 100%);
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
+    }
+    .topbar h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.01em; }
+    .topbar p { font-size: 0.85rem; color: #cbd5e1; margin-top: 2px; }
+    .badge {
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      color: #d1fae5;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px 24px 36px; }
+
+    /* Slicer Bar */
+    .slicers {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .slicer-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .slicer-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      color: var(--text);
+    }
+    .reset-btn {
+      padding: 9px 14px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .reset-btn:hover { background: #264a80; }
+
+    /* KPI Row (6 KPIs) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1150px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .kpi-card:nth-child(2) { border-top-color: var(--green); }
+    .kpi-card:nth-child(3) { border-top-color: var(--teal); }
+    .kpi-card:nth-child(4) { border-top-color: var(--navy); }
+    .kpi-card:nth-child(5) { border-top-color: var(--amber); }
+    .kpi-card:nth-child(6) { border-top-color: #6366f1; }
+    .kpi-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-value { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-top: 6px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* Visual Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 980px) {
+      .grid-2, .grid-2-equal { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--navy); }
+    .card-sub { font-size: 0.78rem; color: var(--muted); }
+    .drill-tabs { display: flex; gap: 6px; }
+    .drill-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .drill-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Tables & Bars */
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 2px solid var(--border);
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
+    tr:hover td { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .bar-track {
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 90px;
+    }
+    .bar-fill {
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      height: 100%;
+      border-radius: 999px;
+    }
+    .pos { color: var(--green); font-weight: 600; }
+    .neg { color: var(--red); font-weight: 600; }
+    .chart-wrap { width: 100%; overflow-x: auto; }
+    svg text { font-family: "Segoe UI", sans-serif; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Sales Performance Dashboard</h1>
+      <p>Retail &amp; E-Commerce | Reconciled Python (pandas) &rarr; Oracle SQL Star Schema &rarr; Power BI Model</p>
+    </div>
+    <div class="badge" id="reconBadge">Reconciliation Verified (&le; 0.1% Variance)</div>
+  </header>
+
+  <main class="container">
+    <!-- 4 Interactive Slicers -->
+    <section class="slicers" aria-label="Dashboard Slicers">
+      <div class="slicer-group">
+        <label for="regionSlicer">Region Slicer</label>
+        <select id="regionSlicer"><option value="ALL">All Regions</option></select>
+      </div>
+      <div class="slicer-group">
+        <label for="categorySlicer">Category Slicer</label>
+        <select id="categorySlicer"><option value="ALL">All Categories</option></select>
+      </div>
+      <div class="slicer-group">
+        <label for="segmentSlicer">Customer Segment</label>
+        <select id="segmentSlicer"><option value="ALL">All Segments</option></select>
+      </div>
+      <div class="slicer-group">
+        <label for="yearSlicer">Order Year</label>
+        <select id="yearSlicer"><option value="ALL">All Years</option></select>
+      </div>
+      <div>
+        <button class="reset-btn" id="resetBtn" type="button">Reset All Slicers</button>
+      </div>
+    </section>
+
+    <!-- 6 KPI Cards -->
+    <section class="kpi-grid" aria-label="Executive KPIs">
+      <div class="kpi-card">
+        <div class="kpi-title">Total Sales</div>
+        <div class="kpi-value" id="kpiSales">$0</div>
+        <div class="kpi-sub" id="kpiLines">0 line items</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Total Profit</div>
+        <div class="kpi-value" id="kpiProfit">$0</div>
+        <div class="kpi-sub" id="kpiUnits">0 units sold</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Profit Margin %</div>
+        <div class="kpi-value" id="kpiMargin">0.0%</div>
+        <div class="kpi-sub">Net Profit / Sales</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Total Orders</div>
+        <div class="kpi-value" id="kpiOrders">0</div>
+        <div class="kpi-sub">Distinct Order IDs</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Average Order Value</div>
+        <div class="kpi-value" id="kpiAov">$0</div>
+        <div class="kpi-sub">Sales / Distinct Orders</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Latest MoM Growth</div>
+        <div class="kpi-value" id="kpiMom">0.0%</div>
+        <div class="kpi-sub" id="kpiMomPeriod">Latest month vs prior</div>
+      </div>
+    </section>
+
+    <!-- Row 1: Monthly Trend & Regional Drill-Down -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Monthly Sales &amp; Profit Trend</div>
+            <div class="card-sub">Monthly revenue bars with profit overlay (reconciled to VW_MONTHLY_SALES_TREND)</div>
+          </div>
+        </div>
+        <div class="chart-wrap" id="trendChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Regional Performance &amp; Drill-Down</div>
+            <div class="card-sub">Click hierarchy level to drill down</div>
+          </div>
+          <div class="drill-tabs" id="geoDrillTabs">
+            <button class="drill-btn active" data-level="region" type="button">Region</button>
+            <button class="drill-btn" data-level="state" type="button">State</button>
+            <button class="drill-btn" data-level="city" type="button">City</button>
+          </div>
+        </div>
+        <div id="regionalTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- Row 2: Top 10 Products & Category Drill-Down -->
+    <section class="grid-2-equal">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Top 10 Products by Revenue</div>
+            <div class="card-sub">Ranked dynamically using current slicer context</div>
+          </div>
+        </div>
+        <div id="top10Wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Product Hierarchy Drill-Down</div>
+            <div class="card-sub">Category &rarr; Sub-Category &rarr; Segment breakdown</div>
+          </div>
+          <div class="drill-tabs" id="catDrillTabs">
+            <button class="drill-btn active" data-level="category" type="button">Category</button>
+            <button class="drill-btn" data-level="sub_category" type="button">Sub-Category</button>
+            <button class="drill-btn" data-level="segment" type="button">Segment</button>
+          </div>
+        </div>
+        <div id="categoryWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data/dashboard_data.js"></script>
+  <script>
+    (function () {
+      const fmtCurrency = (v) => "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtInt = (v) => Number(v).toLocaleString("en-US");
+
+      let geoLevel = "region";
+      let catLevel = "category";
+      let DATA = window.DASHBOARD_DATA || null;
+
+      async function init() {
+        if (!DATA) {
+          const resp = await fetch("data/dashboard_data.json");
+          DATA = await resp.json();
+        }
+        populateSlicers();
+        bindEvents();
+        render();
+      }
+
+      function populateSlicers() {
+        const fill = (id, items) => {
+          const sel = document.getElementById(id);
+          items.forEach((v) => {
+            const opt = document.createElement("option");
+            opt.value = String(v);
+            opt.textContent = String(v);
+            sel.appendChild(opt);
+          });
+        };
+        fill("regionSlicer", DATA.slicers.regions);
+        fill("categorySlicer", DATA.slicers.categories);
+        fill("segmentSlicer", DATA.slicers.segments);
+        fill("yearSlicer", DATA.slicers.years);
+      }
+
+      function bindEvents() {
+        ["regionSlicer", "categorySlicer", "segmentSlicer", "yearSlicer"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", render);
+        });
+        document.getElementById("resetBtn").addEventListener("click", () => {
+          ["regionSlicer", "categorySlicer", "segmentSlicer", "yearSlicer"].forEach((id) => {
+            document.getElementById(id).value = "ALL";
+          });
+          render();
+        });
+        document.querySelectorAll("#geoDrillTabs .drill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#geoDrillTabs .drill-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            geoLevel = btn.dataset.level;
+            render();
+          });
+        });
+        document.querySelectorAll("#catDrillTabs .drill-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#catDrillTabs .drill-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            catLevel = btn.dataset.level;
+            render();
+          });
+        });
+      }
+
+      function getFilteredRecords() {
+        const reg = document.getElementById("regionSlicer").value;
+        const cat = document.getElementById("categorySlicer").value;
+        const seg = document.getElementById("segmentSlicer").value;
+        const yr = document.getElementById("yearSlicer").value;
+        return DATA.records.filter((r) =>
+          (reg === "ALL" || r.region === reg) &&
+          (cat === "ALL" || r.category === cat) &&
+          (seg === "ALL" || r.segment === seg) &&
+          (yr === "ALL" || String(r.year_num) === yr)
+        );
+      }
+
+      function aggregateBy(rows, keyFn) {
+        const map = new Map();
+        for (const r of rows) {
+          const k = keyFn(r);
+          if (!map.has(k)) {
+            map.set(k, { key: k, sales: 0, profit: 0, units: 0, orders: new Set() });
+          }
+          const entry = map.get(k);
+          entry.sales += r.sales_amount;
+          entry.profit += r.profit_amount;
+          entry.units += r.quantity;
+          entry.orders.add(r.order_id);
+        }
+        return Array.from(map.values()).map((e) => ({
+          key: e.key,
+          sales: e.sales,
+          profit: e.profit,
+          units: e.units,
+          orders: e.orders.size,
+          margin: e.sales > 0 ? (e.profit / e.sales) * 100 : 0,
+        }));
+      }
+
+      function render() {
+        const rows = getFilteredRecords();
+        const totalSales = rows.reduce((s, r) => s + r.sales_amount, 0);
+        const totalProfit = rows.reduce((s, r) => s + r.profit_amount, 0);
+        const totalUnits = rows.reduce((s, r) => s + r.quantity, 0);
+        const orderSet = new Set(rows.map((r) => r.order_id));
+        const totalOrders = orderSet.size;
+        const margin = totalSales > 0 ? (totalProfit / totalSales) * 100 : 0;
+        const aov = totalOrders > 0 ? totalSales / totalOrders : 0;
+
+        // Monthly trend
+        const monthly = aggregateBy(rows, (r) => r.year_month).sort((a, b) => a.key.localeCompare(b.key));
+        let momPct = 0;
+        let momLabel = "Insufficient months";
+        if (monthly.length >= 2) {
+          const cur = monthly[monthly.length - 1];
+          const prev = monthly[monthly.length - 2];
+          momPct = prev.sales > 0 ? ((cur.sales - prev.sales) / prev.sales) * 100 : 0;
+          momLabel = `${cur.key} vs ${prev.key}`;
+        }
+
+        document.getElementById("kpiSales").textContent = fmtCurrency(totalSales);
+        document.getElementById("kpiLines").textContent = `${fmtInt(rows.length)} line items`;
+        document.getElementById("kpiProfit").textContent = fmtCurrency(totalProfit);
+        document.getElementById("kpiUnits").textContent = `${fmtInt(totalUnits)} units sold`;
+        document.getElementById("kpiMargin").textContent = `${margin.toFixed(2)}%`;
+        document.getElementById("kpiOrders").textContent = fmtInt(totalOrders);
+        document.getElementById("kpiAov").textContent = fmtCurrency(aov);
+        const momEl = document.getElementById("kpiMom");
+        momEl.textContent = `${momPct >= 0 ? "+" : ""}${momPct.toFixed(2)}%`;
+        momEl.className = "kpi-value " + (momPct >= 0 ? "pos" : "neg");
+        document.getElementById("kpiMomPeriod").textContent = momLabel;
+
+        renderTrendChart(monthly);
+        renderGeoTable(rows, totalSales);
+        renderTop10(rows, totalSales);
+        renderCategoryTable(rows, totalSales);
+      }
+
+      function renderTrendChart(monthly) {
+        const container = document.getElementById("trendChart");
+        if (!monthly.length) {
+          container.innerHTML = "<p style='color:#64748b;padding:24px;'>No data for selected filters.</p>";
+          return;
+        }
+        const W = Math.max(620, monthly.length * 34);
+        const H = 260;
+        const pad = { top: 22, right: 20, bottom: 48, left: 66 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+        const maxVal = Math.max(...monthly.map((m) => m.sales), 1);
+        const barW = Math.max(10, Math.min(24, plotW / monthly.length - 6));
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="260">`;
+        for (let i = 0; i <= 4; i++) {
+          const y = pad.top + (plotH * i) / 4;
+          const val = maxVal * (1 - i / 4);
+          svg += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+          svg += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">$${Math.round(val / 1000)}k</text>`;
+        }
+
+        const profitPts = [];
+        monthly.forEach((m, idx) => {
+          const cx = pad.left + ((idx + 0.5) * plotW) / monthly.length;
+          const bh = (m.sales / maxVal) * plotH;
+          const by = pad.top + plotH - bh;
+          svg += `<rect x="${cx - barW / 2}" y="${by}" width="${barW}" height="${bh}" rx="3" fill="#93c5fd">
+            <title>${m.key}: Sales ${fmtCurrency(m.sales)} | Profit ${fmtCurrency(m.profit)}</title>
+          </rect>`;
+          const py = pad.top + plotH - (m.profit / maxVal) * plotH;
+          profitPts.push(`${cx},${py}`);
+          if (monthly.length <= 14 || idx % 2 === 0) {
+            svg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" font-size="9.5" fill="#475569" transform="rotate(-25 ${cx} ${H - 16})">${m.key}</text>`;
+          }
+        });
+        svg += `<polyline fill="none" stroke="#059669" stroke-width="2.4" points="${profitPts.join(" ")}"/>`;
+        profitPts.forEach((pt) => {
+          const [cx, cy] = pt.split(",");
+          svg += `<circle cx="${cx}" cy="${cy}" r="3.2" fill="#059669"/>`;
+        });
+        svg += `<rect x="${pad.left}" y="4" width="10" height="10" rx="2" fill="#93c5fd"/><text x="${pad.left + 14}" y="13" font-size="10.5" fill="#334155">Monthly Sales</text>`;
+        svg += `<circle cx="${pad.left + 110}" cy="9" r="4" fill="#059669"/><text x="${pad.left + 118}" y="13" font-size="10.5" fill="#334155">Monthly Profit</text>`;
+        svg += "</svg>";
+        container.innerHTML = svg;
+      }
+
+      function renderGeoTable(rows, totalSales) {
+        const grouped = aggregateBy(rows, (r) => r[geoLevel]).sort((a, b) => b.sales - a.sales).slice(0, 10);
+        const maxSales = grouped.length ? grouped[0].sales : 1;
+        let html = `<table><thead><tr><th>${geoLevel.toUpperCase()}</th><th>Share</th><th class="num">Orders</th><th class="num">Sales</th><th class="num">Margin</th></tr></thead><tbody>`;
+        for (const g of grouped) {
+          const share = totalSales > 0 ? (g.sales / totalSales) * 100 : 0;
+          const barPct = (g.sales / maxSales) * 100;
+          html += `<tr>
+            <td><strong>${g.key}</strong></td>
+            <td><div class="bar-track"><div class="bar-fill" style="width:${barPct.toFixed(1)}%"></div></div></td>
+            <td class="num">${fmtInt(g.orders)}</td>
+            <td class="num">${fmtCurrency(g.sales)}</td>
+            <td class="num">${g.margin.toFixed(1)}%</td>
+          </tr>`;
+        }
+        html += "</tbody></table>";
+        document.getElementById("regionalTableWrap").innerHTML = html;
+      }
+
+      function renderTop10(rows, totalSales) {
+        const grouped = aggregateBy(rows, (r) => r.product_name).sort((a, b) => b.sales - a.sales).slice(0, 10);
+        const maxSales = grouped.length ? grouped[0].sales : 1;
+        let html = `<table><thead><tr><th>#</th><th>Product Name</th><th>Sales Share</th><th class="num">Units</th><th class="num">Sales</th></tr></thead><tbody>`;
+        grouped.forEach((g, idx) => {
+          const share = totalSales > 0 ? (g.sales / totalSales) * 100 : 0;
+          const barPct = (g.sales / maxSales) * 100;
+          html += `<tr>
+            <td>${idx + 1}</td>
+            <td>${g.key}</td>
+            <td><div class="bar-track"><div class="bar-fill" style="width:${barPct.toFixed(1)}%"></div></div><span style="font-size:0.74rem;color:#64748b">${share.toFixed(1)}%</span></td>
+            <td class="num">${fmtInt(g.units)}</td>
+            <td class="num"><strong>${fmtCurrency(g.sales)}</strong></td>
+          </tr>`;
+        });
+        html += "</tbody></table>";
+        document.getElementById("top10Wrap").innerHTML = html;
+      }
+
+      function renderCategoryTable(rows, totalSales) {
+        const grouped = aggregateBy(rows, (r) => r[catLevel]).sort((a, b) => b.sales - a.sales);
+        const maxSales = grouped.length ? grouped[0].sales : 1;
+        let html = `<table><thead><tr><th>${catLevel.replace("_", "-").toUpperCase()}</th><th>Mix</th><th class="num">Sales</th><th class="num">Profit</th><th class="num">Margin</th></tr></thead><tbody>`;
+        for (const g of grouped) {
+          const barPct = (g.sales / maxSales) * 100;
+          html += `<tr>
+            <td><strong>${g.key}</strong></td>
+            <td><div class="bar-track"><div class="bar-fill" style="width:${barPct.toFixed(1)}%"></div></div></td>
+            <td class="num">${fmtCurrency(g.sales)}</td>
+            <td class="num">${fmtCurrency(g.profit)}</td>
+            <td class="num">${g.margin.toFixed(1)}%</td>
+          </tr>`;
+        }
+        html += "</tbody></table>";
+        document.getElementById("categoryWrap").innerHTML = html;
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

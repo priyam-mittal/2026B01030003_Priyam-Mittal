@@ -1,0 +1,18 @@
+{
+  "raw_row_count": 2468,
+  "clean_row_count": 2400,
+  "quarantined_row_count": 68,
+  "exact_duplicates_removed": 28,
+  "key_duplicates_removed": 0,
+  "null_critical_rows_quarantined": 16,
+  "invalid_date_rows_quarantined": 10,
+  "negative_or_zero_rows_quarantined": 14,
+  "imputed_customer_names": 4,
+  "imputed_discounts": 8,
+  "derived_sales_rows": 6,
+  "clean_total_sales": 1822346.65,
+  "clean_total_profit": 289728.19,
+  "clean_distinct_orders": 1634,
+  "min_order_date": "2024-01-01",
+  "max_order_date": "2025-12-30"
+}

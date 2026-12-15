@@ -1,0 +1,8 @@
+pandas>=2.2.0
+numpy>=1.26.0
+matplotlib>=3.8.0
+python-dateutil>=2.9.0
+pillow>=10.0.0
+# Optional for live Oracle DB execution:
+# oracledb>=2.0.0
+# pytest>=8.0.0

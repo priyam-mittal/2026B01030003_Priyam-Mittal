@@ -1,0 +1,85 @@
+// ============================================================================
+// dax_measures.dax
+// Core KPI, Time Intelligence, Ranking, and Reconciliation DAX Measures
+// Model Tables: FACT_SALES, DIM_DATE, DIM_PRODUCT, DIM_CUSTOMER, DIM_REGION
+// ============================================================================
+
+// --- 1. Core KPI Cards (6 Required KPIs) ---
+
+Total Sales =
+SUM( FACT_SALES[sales_amount] )
+
+Total Profit =
+SUM( FACT_SALES[profit_amount] )
+
+Profit Margin % =
+DIVIDE( [Total Profit], [Total Sales], 0 )
+
+Total Orders =
+DISTINCTCOUNT( FACT_SALES[order_id] )
+
+Average Order Value =
+DIVIDE( [Total Sales], [Total Orders], 0 )
+
+Total Units Sold =
+SUM( FACT_SALES[quantity] )
+
+// --- 2. Time Intelligence (MoM Growth & Running YTD) ---
+
+Prior Month Sales =
+CALCULATE(
+    [Total Sales],
+    DATEADD( DIM_DATE[full_date], -1, MONTH )
+)
+
+MoM Sales Growth % =
+VAR CurrentSales = [Total Sales]
+VAR PrevSales = [Prior Month Sales]
+RETURN
+    IF(
+        NOT ISBLANK( PrevSales ) && PrevSales <> 0,
+        DIVIDE( CurrentSales - PrevSales, PrevSales ),
+        BLANK()
+    )
+
+YTD Sales =
+TOTALYTD( [Total Sales], DIM_DATE[full_date] )
+
+// --- 3. Product Ranking & Share (Top 10 Products Visual) ---
+
+Product Sales Rank =
+RANKX(
+    ALLSELECTED( DIM_PRODUCT[product_name] ),
+    [Total Sales],
+    ,
+    DESC,
+    DENSE
+)
+
+Top 10 Product Sales =
+IF( [Product Sales Rank] <= 10, [Total Sales], BLANK() )
+
+Regional Sales Share % =
+DIVIDE(
+    [Total Sales],
+    CALCULATE( [Total Sales], ALLSELECTED( DIM_REGION[region_name] ) ),
+    0
+)
+
+// --- 4. Dynamic Slicer Summary Title ---
+
+Active Slicer Context =
+VAR SelectedRegion =
+    IF(
+        ISFILTERED( DIM_REGION[region_name] ),
+        CONCATENATEX( VALUES( DIM_REGION[region_name] ), DIM_REGION[region_name], ", " ),
+        "All Regions"
+    )
+VAR SelectedCategory =
+    IF(
+        ISFILTERED( DIM_PRODUCT[category] ),
+        CONCATENATEX( VALUES( DIM_PRODUCT[category] ), DIM_PRODUCT[category], ", " ),
+        "All Categories"
+    )
+RETURN
+    "Region: " & SelectedRegion & "  |  Category: " & SelectedCategory

@@ -1,0 +1,79 @@
+{
+  "all_passed": true,
+  "tolerance_pct": 0.1,
+  "layers": {
+    "cleaned_csv": {
+      "rows": 2400,
+      "orders": 1634,
+      "total_sales": 1822346.65,
+      "total_profit": 289728.19
+    },
+    "sql_warehouse": {
+      "rows": 2400,
+      "orders": 1634,
+      "total_sales": 1822346.65,
+      "total_profit": 289728.19
+    },
+    "dashboard_json": {
+      "rows": 2400,
+      "orders": 1634,
+      "total_sales": 1822346.65,
+      "total_profit": 289728.19
+    }
+  },
+  "checks": [
+    {
+      "check": "Row Count Parity (CSV vs SQL vs Dashboard)",
+      "expected": 2400,
+      "sql_value": 2400,
+      "dashboard_value": 2400,
+      "passed": true
+    },
+    {
+      "check": "Distinct Orders Parity (CSV vs SQL vs Dashboard)",
+      "expected": 1634,
+      "sql_value": 1634,
+      "dashboard_value": 1634,
+      "passed": true
+    },
+    {
+      "check": "Total Sales Variance <= 0.1% (CSV vs SQL)",
+      "expected": 1822346.65,
+      "sql_value": 1822346.65,
+      "variance_pct": 0.0,
+      "passed": true
+    },
+    {
+      "check": "Total Sales Variance <= 0.1% (CSV vs Dashboard)",
+      "expected": 1822346.65,
+      "dashboard_value": 1822346.65,
+      "variance_pct": 0.0,
+      "passed": true
+    },
+    {
+      "check": "Total Profit Variance <= 0.1% (CSV vs SQL vs Dashboard)",
+      "expected": 289728.19,
+      "sql_value": 289728.19,
+      "dashboard_value": 289728.19,
+      "passed": true
+    },
+    {
+      "check": "Top 10 Products Ranking & Sales Parity",
+      "top10_ids_match": true,
+      "variance_pct": 0.0,
+      "passed": true
+    },
+    {
+      "check": "Monthly Trend Periods & Sales Parity",
+      "monthly_periods_match": true,
+      "max_variance_pct": 0.0,
+      "passed": true
+    },
+    {
+      "check": "Region Slicer Totals Parity",
+      "region_names_match": true,
+      "max_variance_pct": 0.0,
+      "passed": true
+    }
+  ]
+}
